@@ -213,7 +213,6 @@
 
     #chat-box.visible{
       opacity: 1;
-
     }
 
     .customer-message{
@@ -331,7 +330,6 @@
          <!-- Chat Area -->
           <div id="chat-messages" class="chat-messages p-3 d-flex flex-column gap-2">
             {% if conversation %}
-            <!-- print the previous messages -->
             {% for msg in previous_messages %}
             {% if msg.role == 'user' %}
               <div class="customer-message p-2 px-3" style="font-size: 13px;max-width: 85%;">
@@ -363,30 +361,33 @@
 </div>
 
 <script>
-
   function showTyping(){
     const messages = document.getElementById("chat-messages");
-    messages.insertAdjacentHTML("beforeend", `
-    <div id="typing-indicator" class="agent-message p-2" style="font-size:13px;max-width:85%;">
-      Typing...
-    </div>
-    `);
-    messages.scrollTop = messages.scrollHeight;
+    if (!document.getElementById("typing-indicator")) {
+      messages.insertAdjacentHTML("beforeend", `
+      <div id="typing-indicator" class="agent-message p-2 px-3" style="font-size:13px;max-width:85%;">
+        Typing...
+      </div>
+      `);
+      messages.scrollTop = messages.scrollHeight;
+    }
   }
 
   function hideTyping(){
-    document.getElementById("typing-indicator").remove();
+    const indicator = document.getElementById("typing-indicator");
+    if(indicator){
+      indicator.remove();
+    }
   }
 
   function showChat(){
     document.getElementById("help-card").style.display = "none";
-
     const chatBox = document.getElementById("chat-box");
-    chatBox.classList.add("visible")
+    chatBox.classList.add("visible");
   }
 
   function appendMessage(text, type){
-    const messages = document.getElementById("chat-messages")
+    const messages = document.getElementById("chat-messages");
 
     const div = document.createElement("div");
     div.classList.add(type=="customer" ? "customer-message" : "agent-message");
@@ -400,10 +401,9 @@
   }
 
   async function sendMessage(){
-    const input = document.getElementById("chat-input")
+    const input = document.getElementById("chat-input");
     const message = input.value.trim();
 
-    //dont send empty message.
     if(!message) return;
     
     appendMessage(message, "customer");
@@ -411,9 +411,8 @@
     input.value = "";
     input.disabled = true;
 
-    const typingTimeout = setTimeout(() => showTyping(), 1000);
+    const typingTimeout = setTimeout(() => showTyping(), 500);
 
-    // send message to django view.
     try{
       const response = await fetch("/support/chat/{{order.id}}/", {
         method: "POST",
@@ -424,24 +423,25 @@
         body: JSON.stringify({message: message})
       });
 
-      const data = await response.json()
+      const data = await response.json();
+      clearTimeout(typingTimeout);
       hideTyping();
       appendMessage(data.reply, "agent");
       input.disabled = false;
       input.focus();
     }catch(error){
-      console.error("Error: ", error)
-      appendMessage("Sorry, something went wrong", "agent")
-    }finally{
+      console.error("Error: ", error);
       clearTimeout(typingTimeout);
       hideTyping();
+      appendMessage("Sorry, something went wrong", "agent");
+      input.disabled = false;
+      input.focus();
     }
   }
 
-  //send message on Enter Key
   document.getElementById("chat-input").addEventListener("keydown", function(e){
     if(e.key == "Enter") sendMessage();
-  })
+  });
 </script>
 </body>
 </html>

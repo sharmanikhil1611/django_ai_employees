@@ -40,10 +40,6 @@
               {% endif %}
             {% endfor %}
 
-              
-
-              
-
             </div>
           </div>
         </div>
@@ -79,7 +75,6 @@
 
               {% endfor %}
 
-              
             </div>
           </div>
         </div>
@@ -87,7 +82,6 @@
       </div>
 
   <script>
-
     function appendMessage(role, name, message){
       const chatTranscript = document.getElementById("chat-transcript");
 
@@ -116,8 +110,9 @@
     }
     
     function showSpinner(){
-      document.getElementById("agent-activity").insertAdjacentHTML("beforeend", 
-        `<div class="spinner-border spinner-border-sm" id="agent-spinner" role="status"></div>`
+      const agentActivity = document.getElementById("agent-activity");
+      agentActivity.insertAdjacentHTML("beforeend", 
+        `<div class="spinner-border spinner-border-sm my-2" id="agent-spinner" role="status"></div>`
       );
       agentActivity.scrollTop = agentActivity.scrollHeight;
     }
@@ -128,7 +123,7 @@
 
     function appendLog(type, message){
       const agentActivity = document.getElementById("agent-activity");
-      const time = new Date().toLocaleTimeString([],  {hour: '2-digit', minute: '2-digit', hour12: true});
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: true});
 
       const badgeColors = {
         "tool_call": "bg-primary",
@@ -138,7 +133,8 @@
         "final": "bg-success"
       }
 
-      const badgeColor = badgeColors[type] || bg-secondary; // badgeColors["manager"]
+      // Fixed: added quotes around "bg-secondary"
+      const badgeColor = badgeColors[type] || "bg-secondary";
 
       agentActivity.insertAdjacentHTML("beforeend", `
         <div>
@@ -154,7 +150,7 @@
     }
 
     const conversationId = {{ conversation.id }};
-    const source = new EventSource(`/support/dashboard/stream/${conversationId}/`); // establishing SSE connection
+    const source = new EventSource(`/support/dashboard/stream/${conversationId}/`);
 
     source.onmessage = (e) => {
       const event = JSON.parse(e.data);
@@ -168,26 +164,22 @@
       
       if(event.type == "user_message"){
         appendMessage("user", event.name, event.message);
-        // append the message to chat transcript
       } else if(event.type == "final"){
         appendLog(event.type, event.message);
         appendMessage("assistant", "Maya", event.message);
-        // append the message to transcript
-      }else{
+      } else {
         appendLog(event.type, event.message);
       }
       
-
       if(event.type !== "final"){
         showSpinner();
-      };
-
-      source.onerror = () => {
-        console.log("SSE connection closed.");
-        source.close();
       }
-    }
+    };
 
+    source.onerror = () => {
+      console.log("SSE connection closed.");
+      source.close();
+    };
 
     document.addEventListener("DOMContentLoaded", function(){
       const chatTranscript = document.getElementById("chat-transcript");
@@ -199,6 +191,6 @@
       if(agentActivity){
         agentActivity.scrollTop = agentActivity.scrollHeight;
       }
-    })
+    });
   </script>
 {% endblock %}

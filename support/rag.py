@@ -5,7 +5,7 @@ from pypdf import PdfReader
 
 
 
-# initialize chromadb client
+# initialize chromadb client 
 client = chromadb.PersistentClient(path="./chroma_db")
 
 embedding_fn = DefaultEmbeddingFunction()
@@ -37,7 +37,6 @@ def chunk_text(text, chunk_size=500):
         chunks.append(" ".join(current_chunk))
 
     return chunks
-        
 
 def load_documents():
     docs_path = "support/documents/"

@@ -3,7 +3,6 @@ import json
 from django.http import JsonResponse, StreamingHttpResponse
 import time
 
-from .agents import run_support_agent
 from .event_queue import publish, subscribe, unsubscribe
 from .models import Conversation, Message
 
@@ -29,14 +28,12 @@ def chat(request, order_id):
         event = {"type": "user_message", "message": user_message, "name": request.user.first_name}
         publish(conversation.id, event)
 
-        # send user message and conversation to LLM
-        # reply = run_support_agent(user_message, conversation.id, order.id, request.user.id)
-
-        reply = run_support_agent_langchain(user_message, conversation.id, order.id, request.user.id) 
-        # store the LLM reply
+        # Temporary dummy response without LLM
+        reply = "Thank you for reaching out. Our support agent will assist you shortly."
+        
+        # Store the assistant reply
         Message.objects.create(conversation=conversation, role="assistant", content=reply)
         
-        # time.sleep(5)
         return JsonResponse({"reply": reply})
     
 
